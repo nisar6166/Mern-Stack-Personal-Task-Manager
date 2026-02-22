@@ -13,7 +13,7 @@ const Register = () => {
   const onSubmit = async e => {
     e.preventDefault();
     try {
-      const res = await axios.post('http://localhost:5000/api/auth/register', formData);
+      const res = await axios.post('https://mern-stack-personal-task-manager-api.onrender.com/api/auth/register', formData);
       console.log('Success:', res.data);
       alert('Registration Successful');
       navigate('/login');
@@ -53,7 +53,7 @@ const Register = () => {
             type={showPassword ? "text" : "password"}
             name="password"
             placeholder="Password"
-            className="w-full p-4 bg-white/5 border border-purple-500/30 rounded-xl text-white placeholder-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-400 transition-all pr-12" // വലതുവശത്ത് സ്പേസ് നൽകാൻ pr-12
+            className="w-full p-4 bg-white/5 border border-purple-500/30 rounded-xl text-white placeholder-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-400 transition-all pr-12" 
             onChange={onChange}
             required
           />
