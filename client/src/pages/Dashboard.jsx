@@ -4,13 +4,13 @@ import { useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import TaskItem from '../components/TaskItem';
 
-
 const Dashboard = () => {
   const [tasks, setTasks] = useState([]);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [isEditing, setIsEditing] = useState(null); // to track edit mode
-const navigate = useNavigate();
+  const navigate = useNavigate();
+
   // fetch server tasks
   const fetchTasks = async () => {
     try {
@@ -25,7 +25,7 @@ const navigate = useNavigate();
   };
 
   useEffect(() => {
-   // (Protected Route Logic)
+    // (Protected Route Logic)
     const token = localStorage.getItem('token');
     if (!token) {
       navigate('/login');
@@ -37,8 +37,9 @@ const navigate = useNavigate();
   // to edit task
   const startEdit = (task) => {
     setIsEditing(task._id);
-    setTitle(task.title);
-    setDescription(task.description);
+    // Added || '' to prevent React controlled input warnings
+    setTitle(task.title || ''); 
+    setDescription(task.description || ''); 
   };
 
   // function for add or update task
@@ -74,10 +75,14 @@ const navigate = useNavigate();
   const deleteTask = async (id) => {
     if (window.confirm("Are you sure you want to delete this task?")) {
       const token = localStorage.getItem('token');
-      await axios.delete(`https://mern-stack-personal-task-manager-api.onrender.com/api/tasks/${id}`, {
-        headers: { 'x-auth-token': token }
-      });
-      fetchTasks();
+      try {
+        await axios.delete(`https://mern-stack-personal-task-manager-api.onrender.com/api/tasks/${id}`, {
+          headers: { 'x-auth-token': token }
+        });
+        fetchTasks();
+      } catch (err) {
+        console.error("Delete failed", err);
+      }
     }
   };
 
@@ -92,17 +97,22 @@ const navigate = useNavigate();
           <h2 className="text-lg font-semibold mb-4 text-blue-600">
             {isEditing ? 'Edit Task' : 'Add New Task'}
           </h2>
-          <input 
-            type="text" placeholder="What needs to be done?" value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            className="w-full border p-3 mb-3 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-400" 
-            required 
-          />
-          <textarea 
-            placeholder="Add some details..." value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            className="w-full border p-3 mb-3 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-400"
-          />
+          <div className="flex flex-col gap-3 mb-4">
+            <input 
+              type="text" 
+              placeholder="What needs to be done?" 
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className="w-full border p-3 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-400" 
+              required 
+            />
+            <textarea 
+              placeholder="Add some details..." 
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className="w-full border p-3 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-400 min-h-[100px]"
+            />
+          </div>
           <div className="flex gap-2">
             <button type="submit" className="bg-blue-600 text-white px-6 py-2 rounded-md hover:bg-blue-700 transition font-medium">
               {isEditing ? 'Update Task' : 'Save Task'}
@@ -111,7 +121,7 @@ const navigate = useNavigate();
               <button 
                 type="button" 
                 onClick={() => { setIsEditing(null); setTitle(''); setDescription(''); }}
-                className="bg-gray-400 text-white px-6 py-2 rounded-md hover:bg-gray-500 transition"
+                className="bg-gray-400 text-white px-6 py-2 rounded-md hover:bg-gray-500 transition font-medium"
               >
                 Cancel
               </button>
