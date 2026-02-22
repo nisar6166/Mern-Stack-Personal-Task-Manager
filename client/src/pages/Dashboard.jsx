@@ -49,14 +49,14 @@ const navigate = useNavigate();
     try {
       if (isEditing) {
         // Update Task (PUT Request)
-        await axios.put(`http://localhost:5000/api/tasks/${isEditing}`, 
+        await axios.put(`https://mern-stack-personal-task-manager-api.onrender.com/api/tasks/${isEditing}`, 
           { title, description }, 
           { headers: { 'x-auth-token': token } }
         );
         setIsEditing(null);
       } else {
         // Add New Task (POST Request)
-        await axios.post('http://localhost:5000/api/tasks', 
+        await axios.post('https://mern-stack-personal-task-manager-api.onrender.com/api/tasks', 
           { title, description }, 
           { headers: { 'x-auth-token': token } }
         );
@@ -74,7 +74,7 @@ const navigate = useNavigate();
   const deleteTask = async (id) => {
     if (window.confirm("Are you sure you want to delete this task?")) {
       const token = localStorage.getItem('token');
-      await axios.delete(`http://localhost:5000/api/tasks/${id}`, {
+      await axios.delete(`https://mern-stack-personal-task-manager-api.onrender.com/api/tasks/${id}`, {
         headers: { 'x-auth-token': token }
       });
       fetchTasks();
